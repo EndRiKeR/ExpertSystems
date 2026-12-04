@@ -20,6 +20,7 @@
      Console.WriteLine($"########## Файл: {filePath} ##########");
      Console.WriteLine();
  
+     // TODO: чтение из строки
      var knowledgeBase = DisjunctReader.ReadFromFile(filePath);
  
      Console.WriteLine("=== Метод резолюции в логике предикатов ===");

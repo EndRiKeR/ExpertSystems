@@ -31,9 +31,11 @@ public static class DisjunctReader
     private static Disjunct[] ReadDisjuncts(TextReader reader, string what)
     {
         var countLine = ReadLine(reader, $"Ожидалось число дизъюнктов {what}.");
+        // считываем строку с числом и преобразуем его в int
         if (!int.TryParse(countLine, out var count) || count < 0)
             throw new FormatException($"Число дизъюнктов {what} задано неверно: \"{countLine}\".");
 
+        // создаем массив по количеству строк
         var disjuncts = new Disjunct[count];
         for (var i = 0; i < count; i++)
             disjuncts[i] = Parse(ReadLine(reader, $"Не хватает строк с дизъюнктами {what} (ожидалось {count})."));
