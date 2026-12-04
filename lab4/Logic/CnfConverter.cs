@@ -1,9 +1,5 @@
 namespace ExpertSystems.lab4.Logic;
 
-// Приведение формулы к КНФ (конъюнкции дизъюнктов) по алгоритму из лекции:
-//   1. устранить связки импликации и эквивалентности
-//   2. продвинуть отрицание до атомов (законы де Моргана)
-//   3. применить закон дистрибутивности
 public static class CnfConverter
 {
     // приводим формулу к КНФ, печатаем шаги и возвращаем список ее дизъюнктов
@@ -21,14 +17,14 @@ public static class CnfConverter
         if (step3.ToString() != step2.ToString())
             Console.WriteLine($"        дистрибутивность:    {step3}");
 
-        // режем КНФ по конъюнкциям - каждая часть станет отдельным дизъюнктом
+        // разделям КНФ по конъюнкциям на дизъюнкты
         var parts = new List<Formula>();
         Split(step3, FormulaKind.And, parts);
 
         var result = new List<Disjunct>();
         foreach (var part in parts)
         {
-            // режем часть по дизъюнкциям - получаем атомы (со знаком)
+            // режем часть по дизъюнкциям на атомы (со знаком)
             var literals = new List<Formula>();
             Split(part, FormulaKind.Or, literals);
 
