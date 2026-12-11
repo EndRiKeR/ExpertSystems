@@ -5,6 +5,8 @@
         <TargetFramework>net8.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <!-- лаба 6 - отдельный проект lab6/lab6.csproj -->
+        <DefaultItemExcludes>$(DefaultItemExcludes);lab6\**</DefaultItemExcludes>
     </PropertyGroup>
 
     <ItemGroup>

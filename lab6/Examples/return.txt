@@ -1,0 +1,9 @@
+2
+Student(x) & Passed(x) -> Happy(x)
+Learned(y) -> Passed(y)
+3
+Student(Коля)
+Student(Лена)
+Learned(Лена)
+# цель
+Happy(who)
