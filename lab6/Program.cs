@@ -34,7 +34,13 @@ foreach (var filePath in filePaths)
     Console.WriteLine();
     Console.WriteLine("--- Ход поиска ---");
     var goal = new GoalNode(ruleBase.Goal); // корень графа
-    var search = new BackwardSearch(ruleBase, goal);
+    // кадры графа по шагам - в отдельную папку рядом с файлом задачи
+    var framesDir = Path.Combine(Path.GetDirectoryName(filePath)!, Path.GetFileNameWithoutExtension(filePath) + "_steps");
+    if (Directory.Exists(framesDir))
+        Directory.Delete(framesDir, true); // старые кадры удаляем
+    Directory.CreateDirectory(framesDir);
+
+    var search = new BackwardSearch(ruleBase, goal, framesDir);
     search.Search();
 
     Console.WriteLine();
@@ -50,5 +56,6 @@ foreach (var filePath in filePaths)
         Console.WriteLine("РЕШЕНИЯ НЕТ");
 
     SearchGraphWriter.RenderToPng(Path.ChangeExtension(filePath, ".png"), goal, search.HasAnswer);
+    Console.WriteLine($"Кадры графа: {framesDir}");
     Console.WriteLine();
 }

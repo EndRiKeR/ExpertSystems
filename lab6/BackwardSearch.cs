@@ -20,11 +20,16 @@ public class BackwardSearch
 
     private int _step; // номер шага, для лога
 
+    private GoalNode _root;        // корень графа, для кадров
+    private string? _framesDir;    // папка для кадров графа; null = кадры не рисуем
+
     public bool HasAnswer => _hasAnswer;
     public IReadOnlyList<BranchNode> ClosedRules => _closedRules;
 
-    public BackwardSearch(RuleBase ruleBase, GoalNode goal)
+    public BackwardSearch(RuleBase ruleBase, GoalNode goal, string? framesDir = null)
     {
+        _root        = goal;
+        _framesDir   = framesDir;
         _rules       = ruleBase.Rules;
         _facts       = ruleBase.Facts.ToList();
         _openGoals   = new Stack<GoalNode>();
@@ -38,18 +43,19 @@ public class BackwardSearch
     // метод поиска
     public void Search()
     {
-        LogStacks();
+        LogStacks("Начальное состояние");
 
         while (!_hasAnswer && !_hasNoAnswer) // пока неизвестно, есть ли решение...
         {
             _step++;
             Console.WriteLine();
-            Console.WriteLine($"Шаг {_step}. Подцель {_openGoals.Peek().Atom}");
+            var title = $"Шаг {_step}. Подцель {_openGoals.Peek().Atom}";
+            Console.WriteLine(title);
 
             if (!Descendants(0)) // если подцель доказать нечем...
                 Backtracking();  // ...откатываемся назад и ищем другой путь
 
-            LogStacks();
+            LogStacks(title);
         }
     }
 
@@ -207,13 +213,25 @@ public class BackwardSearch
         Console.WriteLine($"    {message}");
     }
 
-    private void LogStacks()
+    // SOW - стек открытых вершин, SOR - стек открытых правил (голова слева)
+    // SZW - закрытые вершины (факты и доказанное), SZR - закрытые правила (в порядке закрытия)
+    private void LogStacks(string title)
     {
-        // резольвента - отрицания подцелей, которые осталось доказать (без тех, что уже раскрыты правилом)
-        var left = _openGoals.Where(g => _openRules.All(r => r.Goal != g)).Select(g => $"~{g.Atom}");
+        var lines = new List<string>
+        {
+            $"SOW: [{string.Join(", ", _openGoals.Select(g => g.Atom))}]",
+            $"SOR: [{string.Join(", ", _openRules.Select(r => r.Title))}]",
+            $"SZW: [{string.Join(", ", _facts)}]",
+            $"SZR: [{string.Join(", ", _closedRules.Select(r => r.Title))}]",
+        };
 
-        Log($"Стек подцелей: [{string.Join(", ", _openGoals.Select(g => g.Atom))}]");
-        Log($"Стек правил:   [{string.Join(", ", _openRules.Select(r => r.Title))}]");
-        Log($"Резольвента:   [{string.Join(" v ", left)}]");
+        foreach (var line in lines)
+            Log(line);
+
+        if (_framesDir != null) // кадр графа с текущим состоянием
+        {
+            var path = Path.Combine(_framesDir, $"step_{_step:D2}.png");
+            SearchGraphWriter.RenderStepToPng(path, _root, _openGoals, _openRules, title, lines);
+        }
     }
 }
